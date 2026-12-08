@@ -1,8 +1,8 @@
 {
-  "name": "cognifyz-task2",
+  "name": "cognifyz_task3",
   "version": "1.0.0",
   "description": "",
-  "main": "servsr.js",
+  "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
