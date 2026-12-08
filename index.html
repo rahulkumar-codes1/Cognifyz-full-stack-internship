@@ -1,213 +1,156 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Registration | Cognifyz</title>
+    <title>Cognifyz | Student Registration</title><style>
+    * {
+        box-sizing: border-box;
+    }
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #312e81, #7c3aed);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        margin: 0;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 440px;
+        background: white;
+        padding: 35px;
+        border-radius: 18px;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+        text-align: center;
+        color: #4c1d95;
+        margin-bottom: 10px;
+    }
+
+    .subtitle {
+        text-align: center;
+        color: #777;
+        margin-bottom: 25px;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 14px;
+        margin: 10px 0;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        outline: none;
+        font-size: 14px;
+    }
+
+    input:focus, select:focus {
+        border-color: #7c3aed;
+    }
+
+    button {
+        width: 100%;
+        padding: 14px;
+        margin-top: 15px;
+        background: #5b21b6;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: bold;
+    }
+
+    button:hover {
+        background: #43158c;
+    }
+
+    #message {
+        text-align: center;
+        font-weight: bold;
+    }
+
+    .footer {
+        text-align: center;
+        color: #888;
+        font-size: 12px;
+        margin-top: 22px;
+    }
+</style>
+
+</head><body><div class="container">
+    <h2>Student Registration</h2>
+    <p class="subtitle">Join Cognifyz Technologies</p>
+
+    <form id="registrationForm" action="/register" method="POST">
+
+        <input type="text" id="name" name="name"
+            placeholder="Full Name" required>
+
+        <input type="email" id="email" name="email"
+            placeholder="Email Address" required>
+
+        <input type="tel" id="phone" name="phone"
+            placeholder="10 Digit Phone Number"
+            maxlength="10" pattern="[0-9]{10}" required>
+
+        <select id="course" name="course" required>
+            <option value="">Select Course</option>
+            <option value="BCA">BCA</option>
+            <option value="MCA">MCA</option>
+            <option value="B.Tech">B.Tech</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <button type="submit"
+            style="background-color:#5b21b6; color:white; padding:14px; border:none; border-radius:8px; cursor:pointer;">
+            Register Now
+        </button>
+
+        <p id="message"></p>
+
+    </form>
+
+    <div class="footer">
+        © 2026 Cognifyz Technologies
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById("registrationForm");
+
+    form.addEventListener("submit", function(event) {
+        const name = document.getElementById("name").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const phone = document.getElementById("phone").value.trim();
+        const course = document.getElementById("course").value;
+        const message = document.getElementById("message");
+
+        if (!name || !email || !course) {
+            event.preventDefault();
+            message.style.color = "red";
+            message.textContent = "Please fill all fields.";
+            return;
         }
 
-        body {
-            font-family: Arial, Helvetica, sans-serif;
-            min-height: 100vh;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 25px 15px;
+        if (!/^[0-9]{10}$/.test(phone)) {
+            event.preventDefault();
+            message.style.color = "red";
+            message.textContent = "Enter a valid 10 digit phone number.";
+            return;
         }
 
-        .container {
-            width: 100%;
-            max-width: 480px;
-            background: #ffffff;
-            padding: 35px;
-            border-radius: 20px;
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
-        }
+        message.style.color = "green";
+        message.textContent = "Form validation successful!";
+    });
+</script>
 
-        .logo {
-            width: 65px;
-            height: 65px;
-            margin: 0 auto 18px;
-            background: #eee8ff;
-            color: #7048e8;
-            border-radius: 18px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 30px;
-            font-weight: bold;
-        }
-
-        h1 {
-            text-align: center;
-            color: #25213b;
-            font-size: 27px;
-            margin-bottom: 10px;
-        }
-
-        .subtitle {
-            text-align: center;
-            color: #77758b;
-            font-size: 14px;
-            line-height: 1.6;
-            margin-bottom: 28px;
-        }
-
-        .form-group {
-            margin-bottom: 19px;
-        }
-
-        label {
-            display: block;
-            color: #343047;
-            font-size: 14px;
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
-
-        input,
-        select {
-            width: 100%;
-            padding: 13px 14px;
-            border: 1px solid #dedbea;
-            border-radius: 10px;
-            font-size: 14px;
-            color: #29263a;
-            background: #ffffff;
-            outline: none;
-            transition: 0.2s;
-        }
-
-        input:focus,
-        select:focus {
-            border-color: #7950ed;
-            box-shadow: 0 0 0 3px rgba(121, 80, 237, 0.13);
-        }
-
-        input::placeholder {
-            color: #aaa6ba;
-        }
-
-        button {
-            width: 100%;
-            padding: 14px;
-            border: none;
-            border-radius: 10px;
-            background: linear-gradient(135deg, #7950ed, #6338c8);
-            color: white;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 7px 18px rgba(99, 56, 200, 0.3);
-        }
-
-        .footer {
-            margin-top: 22px;
-            text-align: center;
-            color: #9290a2;
-            font-size: 12px;
-        }
-
-        .footer span {
-            color: #7048e8;
-            font-weight: bold;
-        }
-
-        @media (max-width: 480px) {
-            .container {
-                padding: 26px 21px;
-            }
-
-            h1 {
-                font-size: 24px;
-            }
-        }
-    </style>
-</head>
-
-<body>
-    <main class="container">
-
-        <div class="logo">C</div>
-
-        <h1>Student Registration</h1>
-
-        <p class="subtitle">
-            Join our learning community.<br>
-            Fill in your details to get started.
-        </p>
-
-        <form action="/register" method="POST">
-
-            <div class="form-group">
-                <label for="name">Full Name</label>
-                <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    placeholder="Enter your full name"
-                    required
-                >
-            </div>
-
-            <div class="form-group">
-                <label for="email">Email Address</label>
-                <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    placeholder="you@example.com"
-                    required
-                >
-            </div>
-
-            <div class="form-group">
-                <label for="phone">Phone Number</label>
-                <input
-                    type="tel"
-                    id="phone"
-                    name="phone"
-                    placeholder="Enter 10-digit phone number"
-                    pattern="[0-9]{10}"
-                    maxlength="10"
-                    inputmode="numeric"
-                    required
-                >
-            </div>
-
-            <div class="form-group">
-                <label for="course">Select Course</label>
-                <select id="course" name="course" required>
-                    <option value="">Choose your course</option>
-                    <option value="BCA">BCA</option>
-                    <option value="MCA">MCA</option>
-                    <option value="B.Tech">B.Tech</option>
-                    <option value="Other">Other</option>
-                </select>
-            </div>
-
-            <button type="submit">Register Now →</button>
-
-        </form>
-
-        <div class="footer">
-            Powered by <span>Cognifyz Technologies</span>
-        </div>
-
-    </main>
 </body>
 </html>
 
-
+  
