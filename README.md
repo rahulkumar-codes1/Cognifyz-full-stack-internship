@@ -42,8 +42,7 @@ This repository contains my internship tasks completed as part of the Cognifyz T
 ## Repository
 All internship task source codes and project files are available in this repository.
 
-## Author
+## Developer
 Rahul Kumar
 BCA | Aspiring Full Stack Developer
-
-BCA | Aspiring Full Stack Developer
+Cognifyz Technologies Internship
