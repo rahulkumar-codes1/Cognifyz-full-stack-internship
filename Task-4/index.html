@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Registration Form | Cognifyz</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <h1>Student Registration Form</h1>
+
+    <form id="registrationForm">
+
+        <label>Full Name:</label>
+        <input type="text" id="name" placeholder="Enter your name">
+        <br><br>
+
+        <label>Email:</label>
+        <input type="email" id="email" placeholder="Enter your email">
+        <br><br>
+
+        <label>Phone Number:</label>
+        <input type="text" id="phone" placeholder="10 digit phone number">
+        <br><br>
+
+        <label>Select Course:</label>
+        <select id="course">
+            <option value="">Choose Course</option>
+            <option>Web Development</option>
+            <option>Python Programming</option>
+            <option>Java Programming</option>
+        </select>
+        <br><br>
+
+        <button type="submit">Register</button>
+
+    </form>
+
+    <div id="message"></div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
