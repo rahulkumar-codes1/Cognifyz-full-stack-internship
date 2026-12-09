@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Management System</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #1e293b;
+    padding: 30px 15px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+header {
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+}
+
+header h1 {
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+header p {
+    color: #e0e7ff;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    margin-bottom: 25px;
+}
+
+.card h2 {
+    margin-bottom: 20px;
+    color: #334155;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+input:focus {
+    outline: none;
+    border-color: #6366f1;
+}
+
+button {
+    border: none;
+    padding: 11px 17px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 600;
+    margin-top: 15px;
+}
+
+.primary {
+    background: #4f46e5;
+    color: white;
+}
+
+.primary:hover {
+    background: #4338ca;
+}
+
+.edit {
+    background: #f59e0b;
+    color: white;
+    margin: 0 5px 0 0;
+}
+
+.delete {
+    background: #ef4444;
+    color: white;
+    margin: 0;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+}
+
+th, td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+    background: #f8fafc;
+    color: #475569;
+}
+
+tr:hover {
+    background: #f8fafc;
+}
+
+#message {
+    margin-bottom: 15px;
+    font-weight: 600;
+}
+
+footer {
+    text-align: center;
+    color: #64748b;
+    margin-top: 25px;
+}
+
+@media (max-width: 600px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    header h1 {
+        font-size: 23px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>🎓 Student Management System</h1>
+    <p>REST API Development and CRUD Operations</p>
+</header>
+
+<div class="card">
+    <h2 id="formTitle">Add New Student</h2>
+
+    <div id="message"></div>
+
+    <form id="studentForm">
+        <div class="form-grid">
+            <input type="text" id="name" placeholder="Student Name" required>
+            <input type="email" id="email" placeholder="Email Address" required>
+            <input type="text" id="course" placeholder="Course Name" required>
+            <input type="number" id="age" placeholder="Age" min="1" max="100" required>
+        </div>
+
+        <button type="submit" class="primary" id="submitBtn">
+            Add Student
+        </button>
+
+        <button type="button" id="cancelBtn" style="display:none;">
+            Cancel Edit
+        </button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Student Records</h2>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Course</th>
+                    <th>Age</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="studentList">
+                <tr>
+                    <td colspan="6">Loading students...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<footer>
+    Cognifyz Technologies | Student Management System
+</footer>
+
+</div>
+
+<script>
+let editingId = null;
+
+const form = document.getElementById("studentForm");
+const message = document.getElementById("message");
+const studentList = document.getElementById("studentList");
+
+async function loadStudents() {
+    try {
+        const response = await fetch("/api/students");
+        const students = await response.json();
+
+        studentList.innerHTML = "";
+
+        if (students.length === 0) {
+            studentList.innerHTML =
+                '<tr><td colspan="6">No student records found.</td></tr>';
+            return;
+        }
+
+        students.forEach(student => {
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${student.id}</td>
+                <td>${student.name}</td>
+                <td>${student.email}</td>
+                <td>${student.course}</td>
+                <td>${student.age}</td>
+                <td>
+                    <button class="edit" onclick="editStudent(${student.id})">Edit</button>
+                    <button class="delete" onclick="deleteStudent(${student.id})">Delete</button>
+                </td>
+            `;
+
+            studentList.appendChild(row);
+        });
+    } catch (error) {
+        studentList.innerHTML =
+            '<tr><td colspan="6">Unable to load students.</td></tr>';
+    }
+}
+
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const student = {
+        name: document.getElementById("name").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        course: document.getElementById("course").value.trim(),
+        age: Number(document.getElementById("age").value)
+    };
+
+    const url = editingId
+        ? `/api/students/${editingId}`
+        : "/api/students";
+
+    const method = editingId ? "PUT" : "POST";
+
+    try {
+        const response = await fetch(url, {
+            method: method,
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(student)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            showMessage(result.message || "Operation failed.", true);
+            return;
+        }
+
+        showMessage(editingId
+            ? "Student updated successfully!"
+            : "Student added successfully!");
+
+        form.reset();
+        editingId = null;
+        document.getElementById("formTitle").textContent = "Add New Student";
+        document.getElementById("submitBtn").textContent = "Add Student";
+        document.getElementById("cancelBtn").style.display = "none";
+
+        loadStudents();
+    } catch (error) {
+        showMessage("Server connection failed.", true);
+    }
+});
+
+async function editStudent(id) {
+    const response = await fetch("/api/students");
+    const students = await response.json();
+
+    const student = students.find(item => item.id === id);
+
+    if (!student) return;
+
+    editingId = id;
+
+    document.getElementById("name").value = student.name;
+    document.getElementById("email").value = student.email;
+    document.getElementById("course").value = student.course;
+    document.getElementById("age").value = student.age;
+
+    document.getElementById("formTitle").textContent = "Update Student";
+    document.getElementById("submitBtn").textContent = "Update Student";
+    document.getElementById("cancelBtn").style.display = "inline-block";
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function deleteStudent(id) {
+    if (!confirm("Are you sure you want to delete this student?")) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/students/${id}`, {
+            method: "DELETE"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            showMessage(result.message || "Delete failed.", true);
+            return;
+        }
+
+        showMessage("Student deleted successfully!");
+        loadStudents();
+    } catch (error) {
+        showMessage("Server connection failed.", true);
+    }
+}
+
+function showMessage(text, isError = false) {
+    message.textContent = text;
+    message.style.color = isError ? "#dc2626" : "#16a34a";
+}
+
+document.getElementById("cancelBtn").addEventListener("click", function() {
+    form.reset();
+    editingId = null;
+    document.getElementById("formTitle").textContent = "Add New Student";
+    document.getElementById("submitBtn").textContent = "Add Student";
+    this.style.display = "none";
+});
+
+loadStudents();
+</script>
+
+</body>
+</html>
